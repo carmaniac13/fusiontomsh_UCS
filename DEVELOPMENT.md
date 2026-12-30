@@ -49,34 +49,4 @@ Logic that does not require Fusion's process should remain in ordinary Python mo
 python -B -m unittest discover -s tests -v
 ```
 
-To reproduce the FEM pipeline from a STEP file without launching Fusion, use
-the bundled Gmsh runtime through the diagnostic script:
-
-```powershell
-python -B scripts/debug_fem_step.py path/to/body.step --size-mm 12 --algorithm automatic
-```
-
-The command writes `boundary.msh`, `gmsh.log`, and `report.json` under
-`runs/gmsh_step_debug/<body-name>`. It returns exit code 2 when Gmsh cannot
-produce any tetrahedral elements, while preserving the surface mesh and details
-of any overlapping facets named in the Gmsh error. After identifying a problem
-surface, test a local size field with e.g. `--refine-surface 170:0.5`; the option
-may be repeated for multiple Gmsh surface tags.
-
 Fusion API UI behavior still requires Fusion as the host, but breakpoints plus the persistent app log make the event path observable rather than relying on UI symptoms alone.
-
-## Build a release
-
-Set `version` in `MSHExport.manifest`, update `RELEASE_NOTES.md`, and run:
-
-```powershell
-python -B -m unittest discover -s tests -v
-python scripts/build_release.py
-```
-
-The builder writes Windows x64 and macOS ARM64 ZIPs plus `SHA256SUMS.txt` to
-`dist/`. Each ZIP contains an `MSHExport/` folder with the matching bundled
-Gmsh wheel, runtime modules, icons, documentation, and license notices. An
-explicit file list excludes user settings, caches, tests, and generated meshes.
-Upload these assets to a GitHub release tagged `v<manifest version>`; use
-`RELEASE_NOTES.md` as the release description.

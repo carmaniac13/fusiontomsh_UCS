@@ -1,3 +1,4 @@
+import math
 import time
 
 import gmsh_support
@@ -40,10 +41,7 @@ def fusion_face_descriptor(face):
 
     return {
         "area": float(area) * gmsh_support.FUSION_TO_GMSH_LENGTH_SCALE ** 2 if area is not None else None,
-        # Fusion's pointOnFace is an arbitrary point that lies on the face; it
-        # is not the face centroid. Keep it only as a fallback discriminator
-        # when a bounding box is unavailable.
-        "sample_point": _gmsh_point_from_fusion(point) if point is not None else None,
+        "centroid": _gmsh_point_from_fusion(point) if point is not None else None,
         "normal": normal,
         "bbox": bbox_tuple,
     }
@@ -70,56 +68,31 @@ def _bbox_diagonal_squared(bbox):
 
 
 def match_fusion_face_to_surfaces(face_descriptor, surface_descriptors):
-    if face_descriptor.get("area") is None:
+    if not face_descriptor.get("centroid") or face_descriptor.get("area") is None:
         return []
 
     face_area = max(float(face_descriptor["area"]), 1e-12)
-    # Accept legacy descriptors produced before pointOnFace was correctly
-    # identified as a sample point instead of a centroid.
-    face_sample_point = face_descriptor.get("sample_point") or face_descriptor.get("centroid")
+    face_centroid = face_descriptor["centroid"]
     face_bbox = face_descriptor.get("bbox")
     face_diag_sq = _bbox_diagonal_squared(face_bbox)
-    face_diag = face_diag_sq ** 0.5
     scored = []
 
     for surface in surface_descriptors:
         area_error = abs(surface["area"] - face_area) / face_area
-        bbox_error = None
+        centroid_error = _distance_squared(surface["centroid"], face_centroid) / face_diag_sq
+        bbox_error = 0.0
         if face_bbox and surface.get("bbox"):
-            bbox_error = sum(
-                abs(surface["bbox"][idx] - face_bbox[idx])
-                for idx in range(6)
-            ) / max(face_diag, 1e-6)
+            bbox_error = sum(abs(surface["bbox"][idx] - face_bbox[idx]) for idx in range(6)) / max(face_area ** 0.5, 1e-6)
 
-        point_error = None
-        if face_sample_point and surface.get("centroid"):
-            point_error = _distance_squared(
-                surface["centroid"], face_sample_point
-            ) / face_diag_sq
-
-        # Area and bounding box describe the whole face in both Fusion and
-        # OpenCASCADE. An arbitrary pointOnFace must not outweigh that exact
-        # geometric match, particularly for cylinders and other curved faces.
-        if bbox_error is not None:
-            score = area_error + 0.1 * bbox_error
-        elif point_error is not None:
-            score = area_error + point_error
-        else:
-            score = area_error
-        scored.append((score, area_error, bbox_error, point_error, surface["tag"]))
+        score = area_error + centroid_error + 0.05 * bbox_error
+        scored.append((score, area_error, centroid_error, surface["tag"]))
 
     if not scored:
         return []
 
-    scored.sort(key=lambda item: item[0])
-    best_score, best_area_error, best_bbox_error, best_point_error, best_tag = scored[0]
-    if best_bbox_error is not None:
-        if best_area_error <= 0.02 and best_bbox_error <= 0.02:
-            return [best_tag]
-        if best_score <= 0.03:
-            return [best_tag]
-        return []
-    if best_point_error is not None and best_area_error <= 0.02 and best_point_error <= 0.01:
+    scored.sort()
+    best_score, best_area_error, best_centroid_error, best_tag = scored[0]
+    if best_area_error <= 0.02 and best_centroid_error <= 0.01:
         return [best_tag]
     if best_score <= 0.08:
         return [best_tag]
@@ -141,66 +114,53 @@ def _boundary_surfaces_for_volumes(gmsh_module, volume_tags):
 
 
 def _add_surface_size_fields(gmsh_module, boundary_groups, default_size):
-    field = gmsh_module.model.mesh.field
-    body = gmsh_support.gmsh_length(default_size)
-    # The writer's global maximum includes even groups that failed STEP matching.
-    sizes = [gmsh_support.gmsh_length(g["size"]) for g in boundary_groups
-             if g.get("size") is not None]
-    ceiling = max([body] + sizes)
-    coarse_fields = []
-    caps = []
+    field_ids = []
+    default_lc = gmsh_support.gmsh_length(default_size)
 
-    def ramp(distance, near, far, width):
-        tag = field.add("Threshold")
-        field.setNumber(tag, "InField", distance)
-        field.setNumber(tag, "SizeMin", near)
-        field.setNumber(tag, "SizeMax", far)
-        field.setNumber(tag, "DistMin", 0.0)
-        field.setNumber(tag, "DistMax", width)
-        return tag
-
-    def combine(operation, tags):
-        if len(tags) == 1:
-            return tags[0]
-        tag = field.add(operation)
-        field.setNumbers(tag, "FieldsList", tags)
-        return tag
-
-    for group in boundary_groups:
-        surfaces = group.get("surface_tags")
-        if not surfaces or group.get("size") is None:
+    for boundary_group in boundary_groups:
+        surface_tags = boundary_group.get("surface_tags", [])
+        size = boundary_group.get("size")
+        if not surface_tags or size is None:
             continue
-        target = gmsh_support.gmsh_length(group["size"])
-        if target == body == ceiling:
-            continue
-        distance = field.add("Distance")
-        field.setNumbers(distance, "FacesList", sorted(surfaces))
-        field.setNumber(distance, "Sampling", 100)
-        if target > body:
-            coarse_fields.append(ramp(distance, target, body, target * DEFAULT_SURFACE_BLEND_FACTOR))
-        if target < ceiling:
-            # A smaller tagged face caps overlapping coarse fields. Its cap
-            # relaxes away from the face so distant coarse tags remain effective.
-            caps.append(ramp(distance, target, ceiling, ceiling * DEFAULT_SURFACE_BLEND_FACTOR))
 
-    if coarse_fields:
-        caps.append(combine("Max", coarse_fields))
-    elif ceiling > body:
-        baseline = field.add("MathEval")
-        field.setString(baseline, "F", str(body))
-        caps.append(baseline)
-    if caps:
-        field.setAsBackgroundMesh(combine("Min", caps))
+        target_lc = gmsh_support.gmsh_length(size)
+        if target_lc >= default_lc or math.isclose(
+            target_lc,
+            default_lc,
+            rel_tol=1e-9,
+            abs_tol=1e-12,
+        ):
+            continue
+
+        blend_dist = max(default_lc, target_lc) * DEFAULT_SURFACE_BLEND_FACTOR
+
+        distance_field = gmsh_module.model.mesh.field.add("Distance")
+        gmsh_module.model.mesh.field.setNumbers(distance_field, "FacesList", sorted(surface_tags))
+        gmsh_module.model.mesh.field.setNumber(distance_field, "Sampling", 100)
+
+        threshold_field = gmsh_module.model.mesh.field.add("Threshold")
+        gmsh_module.model.mesh.field.setNumber(threshold_field, "InField", distance_field)
+        gmsh_module.model.mesh.field.setNumber(threshold_field, "LcMin", target_lc)
+        gmsh_module.model.mesh.field.setNumber(threshold_field, "LcMax", default_lc)
+        gmsh_module.model.mesh.field.setNumber(threshold_field, "DistMin", 0.0)
+        gmsh_module.model.mesh.field.setNumber(threshold_field, "DistMax", max(blend_dist, 1e-6))
+        field_ids.append(threshold_field)
+
+    if not field_ids:
+        return
+
+    if len(field_ids) == 1:
+        gmsh_module.model.mesh.field.setAsBackgroundMesh(field_ids[0])
+    else:
+        min_field = gmsh_module.model.mesh.field.add("Min")
+        gmsh_module.model.mesh.field.setNumbers(min_field, "FieldsList", field_ids)
+        gmsh_module.model.mesh.field.setAsBackgroundMesh(min_field)
 
 
 def build_fem_export_model(gmsh_module, step_path, volume_name, default_size, boundary_groups):
     timings = {}
     phase_started = time.perf_counter()
     gmsh_module.model.add("FusionFEMExport")
-    # OCC's default bounds can include untrimmed portions of curved surfaces,
-    # causing valid Fusion face matches to fail. Compute bounds from the trimmed
-    # tessellation; this must be enabled before STEP import/synchronization.
-    gmsh_module.option.setNumber("Geometry.OCCBoundsUseStl", 1)
     imported_entities = gmsh_module.model.occ.importShapes(step_path)
     gmsh_module.model.occ.synchronize()
     timings["gmsh_import_step_s"] = time.perf_counter() - phase_started

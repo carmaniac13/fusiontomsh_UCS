@@ -1,0 +1,67 @@
+{
+  "last_msh_path": "C:/JWSound/fusiontomsh/fusiontomsh_UCS/runs/Horn_2.msh",
+  "algo_2d": "Automatic",
+  "defaults": {
+    "size": 0.2,
+    "curvature": 2
+  },
+  "seam_blending": true,
+  "by_body": {
+    "Grill Model r4:1:Peerless_Surface": {
+      "size": 0.2,
+      "curvature": 2
+    },
+    "Grill Model r4:1:Body372": {
+      "size": 0.2,
+      "curvature": 2
+    },
+    "Peerless OC25SC65-04:1:Peerless": {
+      "size": 0.2,
+      "curvature": 2
+    }
+  },
+  "ucs_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31P2wkCQQyE+xcsYRsIbDa5bAKWIPaQfRVhI9qF/fhrH557V4AMgSEM84hBQ5zAkOYdLOlkGHj/SDhdXstyv22Pp57fn+91KlIgCeIZU1QH7t6AoxVwGh2syCDUIa3vPlNJzTuOVIFyicCsBpaLATuuDVkLCf3PwqHmVgg08nSoTFBqnYHZ2CSv7JqO7vsWJkT7AQ77HmDXAAAA",
+  "fem": {
+    "last_msh_path": "C:/JWSound/fusiontomsh/fusiontomsh_UCS/runs/peerless.msh",
+    "last_body_key": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/zWPMQoCMRBF2e0F7S1ygYFMMjtJQBA7ERGvMNlNelsvoiewsPEGXsAbbGvjKdTsigwDn+Hz3x+tvNJlUJmyozK+KFQ0XFhNFre6Pu4+p7Of9s/3tjiMsqxYHBrtBShJB6RDBLE5QYicLfrMXRpyijNqpCgZwRlGoMY3EIUcJBZqBTFiZ36sZTWvHofN/rpav+6zS/9ntdygkE1AnS+skANI4ywEKhFsnBZpx+7DL+j5C/TkHlzVAAAA",
+    "algo_3d": "Automatic",
+    "default_size": 0.1,
+    "boundary_size": 0.1,
+    "by_body": {
+      "/v4BAAAARlJLZXkAH4sIAAAAAAAA/zNQsFAwAEJDBSMgBrOMLIAsQwUTkIiZwvQZM1urnjk+XKvz+WcdU4UjUIWRgrGZgomFgalJioWJrrlxWqquSXKipW6SsWWyrlmiqUWyuVFSYqpRElgt0AwGNAC2z0ABbB3IejNDAyMA21QzhokAAAA=": {
+        "body_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/zNQsFAwAEJDBSMgBrOMLIAsQwUTkIiZwvQZM1urnjk+XKvz+WcdU4UjUIWRgrGZgomFgalJioWJrrlxWqquSXKipW6SsWWyrlmiqUWyuVFSYqpRElgt0AwGNAC2z0ABbB3IejNDAyMA21QzhokAAAA=",
+        "body_name": "4526HE_Airmass 1/4",
+        "msh_path": "G:/My Drive/Documents/Audio/Driver Datasheets/Msh/4526HE_1-4.msh",
+        "algo_3d": "Automatic",
+        "default_size": 0.1,
+        "boundary_groups": [
+          {
+            "name": "Source",
+            "size": 0.1,
+            "face_tokens": [
+              "/v4BAAAARlJLZXkAH4sIAAAAAAAA/62RQU7FIBCGjSeZA0gCA7R0+Ux8R3DbUOAlbtS8aGJcuPMM6iE8lBsv4Mqdw8Br2qa+hbHQMPn5+WYYJCAo0A0E2bXRyiTkkBphgnXCpQFF8NFh0sFGJ0GSN/s5QkeRApOVBl5e354fPzcf72df30+nDxtyYOYaJ62JzohW7xJxfScG3QXReOtCi4NPOLCXGCeLj/NJ4HQGNLStAVoaUrkMJF2DbimRc/RbPkCyqHUaLDWTS5Bgih+bpV8RM4cZNUr6GF1nujIsqVIhCTKXO9zcX8cU+50Pqd+ncHWb+ujvPJxvAbbg6nUuKBKqThw38lqly+LQrOF072BWTNEVIrmPVLThtqnao3zvMoo6w5qKnaUumPmp8tBlZOpK+VMW/lOaVYqd9uBA0ZOBzFP8Tnkc6bVd6fWf86y+2CzTry9WrktBmWrMVLqzOPUD3aDsG7cDAAA=",
+              "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61SO07EMBBFnGQOgCV7xk6ccpHYI9BGju2VaACtQEIUdJwBOASHouECVHSMP4kCG7ZYbSaW7efnN89jS0BQQA142bXByCjkEBuhvbHCxgGFd8FiJG+ClSCZm/h5hJZHCnRCGnh5fXt+/Fx9vJ99fT+dPqyYgUlXW2l0sFq0tIms6zoxUOdF44z1LQ4u4pC5rHHy58v5JOR0GghsS8CdYbTYZpyAWk5kLTeTN/CSqD41yhFKwD/sdIY9QpQISmdIFTMMyORsuLm/DjH0G+djv43+6jb2wd05OF8DrMFW5xc8Eqr+OC2kvkKXhUG/1nDOkXmqa6jqJhW/xI4K1d1ySUXVGFXUdLW45Haudaw0iyo6QaPcqFIOWA6O5b1N8z2l1QulPTjP4gVNKjhToVngVIMy3+MWd0t7nHdwqNkf7R811BoEAAA=",
+              "/v4BAAAARlJLZXkAH4sIAAAAAAAA/62STU7DMBCFESeZA2Bp7Bkn7rJI9AhsK8d2JTaAEEiIBTvOAByCQ7HhAqzYMXacqCmhi6r5kZ3nN99MxkYwoIEaCLhoo8WksEuN4mCdcqkzKvjoTKJgo0NA8WZ/mRknMw2clQZe395fnr6Wnx9n3z/Pp49LcZjMZYeWo2PV0iYJ1y9UR4ugGm9daE3nk+mKVxgnO1fJh1DSMRC4lkAGK2opg0UnoFYSOSevLQGypGqdbHCQ5Cf/c2uw+0CUQZqLpPtiRMBcWXfzcB1TXG98SOu7FK5u0zr6ew/nK4AVuFr5hcyUro8ZF/JYpcveQZM1s+3B8smlBl3a0jdfj5uyQ6EajfMUnFAob1alzFS7zTpWmlkKZ2nADZTen6O5jP2Myr2ntTzT2oPzzG7QSDETiqnRPWWg8v6DYP629jjn4NBifwF+LSvhGgQAAA==",
+              "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VQQU7EMAxEvMQPIFJiJ032uEjsE7iu0iQrcQGEQEIcuPEG4BE8igsf4MQNx03L7lLtAYm2aZzxeDyxBgQD1EHSC5+dLkr3pVM2uaBC6VGlmAMWSi4HDZq5lS8RBo4M2Ip08Pzy+vTwsXx/O/n8ejy+XzIDq64N2tkcrPK0KawbF6qnRVJddCF57GPBXriscbT3SD8N0s4CgScPvHWMig3HOAF5bhQCLycFnFLNp0U9QtXoLJuYjeCHJHb7UkZSRuq21KkKGiuQGRwyoKvd/uruMpe83sRU1jclXVyXdY63EU5XACsI7TpnHCnTPpwSdW/Q+cCgnRxuc7QcrUzJTP86KpT1S4Va9U4nI15ss6JnVfYZB9y7Gfe0nRvJc32Rz7Xz2H12BpMKCjTMAFs1SfyjUt8DblEE/mHUfzX7Dfo5IXaSAwAA"
+            ]
+          },
+          {
+            "name": "Interface",
+            "size": 0.2,
+            "face_tokens": [
+              "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41QO04EMQxFnMQHIJLjJDOZcpHYI9CO8luJBhACCVHQcQbgEByKhgtQ0eE42dXOChD5Os9P79lBINBgBkg4jdlhURjLoGxyXvkSSaWQPRWTXPYIyNzKl4g8RxpsRQZ4fnl9evhYvb+dfH49Ht+vmEFV13p0NnurRrMprBsmFc2U1BCcTyPFUCgKlzWODob4IYidBcNaBHw5RqUQ5IfxI2/P2wmdYSV1cWWE+1At3GrbIMOQEWGWoGEpocVWizbKq3UMFmsiXt1d5pLnTUhlvinp4rrMOdwGOF0DrMF32TOOlO6Ldol6d+i8MYxgVMNdcsuuc0EzXWIhpcXMdi/s/2b4z2p39WwNHbL+KJF+KNHs57bk372bfTtl/a/fb8ous+aTAgAA"
+            ]
+          }
+        ]
+      },
+      "/v4BAAAARlJLZXkAH4sIAAAAAAAA/zWPMQoCMRBF2e0F7S1ygYFMMjtJQBA7ERGvMNlNelsvoiewsPEGXsAbbGvjKdTsigwDn+Hz3x+tvNJlUJmyozK+KFQ0XFhNFre6Pu4+p7Of9s/3tjiMsqxYHBrtBShJB6RDBLE5QYicLfrMXRpyijNqpCgZwRlGoMY3EIUcJBZqBTFiZ36sZTWvHofN/rpav+6zS/9ntdygkE1AnS+skANI4ywEKhFsnBZpx+7DL+j5C/TkHlzVAAAA": {
+        "body_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/zWPMQoCMRBF2e0F7S1ygYFMMjtJQBA7ERGvMNlNelsvoiewsPEGXsAbbGvjKdTsigwDn+Hz3x+tvNJlUJmyozK+KFQ0XFhNFre6Pu4+p7Of9s/3tjiMsqxYHBrtBShJB6RDBLE5QYicLfrMXRpyijNqpCgZwRlGoMY3EIUcJBZqBTFiZ36sZTWvHofN/rpav+6zS/9ntdygkE1AnS+skANI4ywEKhFsnBZpx+7DL+j5C/TkHlzVAAAA",
+        "body_name": "Peerless",
+        "msh_path": "C:/JWSound/fusiontomsh/fusiontomsh_UCS/runs/peerless.msh",
+        "algo_3d": "Automatic",
+        "default_size": 0.1,
+        "boundary_groups": []
+      }
+    }
+  }
+}

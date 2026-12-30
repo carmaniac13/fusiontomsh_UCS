@@ -21,7 +21,8 @@ def _write_gmsh_mesh(
     global_max_val,
     effective_global_curvature,
     algo_id,
-    conformal_topology=True
+    conformal_topology=True,
+    ucs_affine_array=None,
 ):
     def build_model():
         gmsh_model.build_gmsh_export_model(
@@ -40,6 +41,7 @@ def _write_gmsh_mesh(
         global_max_val,
         effective_global_curvature,
         algo_id,
+        ucs_affine_array=ucs_affine_array,
     )
 
 
@@ -51,6 +53,7 @@ def export_visible_bodies_to_msh(
     seam_blending_enabled,
     body_setting_resolver,
     settings_path,
+    ucs_affine_array=None,
 ):
     visible_bodies = fusion_export.collect_visible_bodies(design)
     if not visible_bodies:
@@ -116,7 +119,8 @@ def export_visible_bodies_to_msh(
                     global_max_val,
                     effective_global_curvature,
                     algo_text_to_id(algo_text),
-                    conformal_topology=True
+                    conformal_topology=True,
+                    ucs_affine_array=ucs_affine_array
                 )
             except Exception as mesh_error:
                 conformal_error = mesh_error
@@ -131,7 +135,8 @@ def export_visible_bodies_to_msh(
                     global_max_val,
                     effective_global_curvature,
                     algo_text_to_id(algo_text),
-                    conformal_topology=False
+                    conformal_topology=False,
+                    ucs_affine_array=ucs_affine_array
                 )
         else:
             _write_gmsh_mesh(
@@ -144,7 +149,8 @@ def export_visible_bodies_to_msh(
                 global_max_val,
                 effective_global_curvature,
                 algo_text_to_id(algo_text),
-                conformal_topology=False
+                conformal_topology=False,
+                ucs_affine_array=ucs_affine_array
             )
 
         defaults_size, defaults_curvature = sanitize_body_size_settings(
@@ -185,6 +191,7 @@ def export_fem_body_to_msh(
     boundary_groups,
     settings_path,
     body_preset_key=None,
+    ucs_affine_array=None,
 ):
     workflow_started = time.perf_counter()
     if body is None:
@@ -254,6 +261,7 @@ def export_fem_body_to_msh(
             mesh_dimension=3,
             msh_file_version=4.1,
             algo_3d_id=algo_3d_text_to_id(algo_3d_text),
+            ucs_affine_array=ucs_affine_array,
         )
 
         fem_settings = load_mesh_settings(settings_path).get("fem", {})
@@ -313,6 +321,5 @@ def export_fem_body_to_msh(
         "boundary_surface_count": len(mesh_info.get("boundary_surfaces", [])),
         "group_count": mesh_statistics.get("physical_group_count", 0),
         "element_count": mesh_statistics.get("element_count", 0),
-        "repaired_patches": mesh_statistics.get("repaired_patches", []),
         "timings": timings,
     }

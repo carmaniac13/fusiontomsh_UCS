@@ -49,6 +49,7 @@ def load_mesh_settings(settings_path):
         },
         "seam_blending": DEFAULT_SEAM_BLENDING_ENABLED,
         "by_body": {},
+        "ucs_token": "",
         "fem": {
             "last_msh_path": "",
             "last_body_key": "",
@@ -87,6 +88,11 @@ def load_mesh_settings(settings_path):
 
         seam_blending = loaded.get("seam_blending", DEFAULT_SEAM_BLENDING_ENABLED) if isinstance(loaded, dict) else DEFAULT_SEAM_BLENDING_ENABLED
         settings["seam_blending"] = seam_blending if isinstance(seam_blending, bool) else DEFAULT_SEAM_BLENDING_ENABLED
+
+        ucs_token = loaded.get("ucs_token", "") if isinstance(loaded, dict) else ""
+        if not isinstance(ucs_token, str):
+            ucs_token = ""
+        settings["ucs_token"] = ucs_token
 
         loaded_by_body = loaded.get("by_body", {}) if isinstance(loaded, dict) else {}
         if isinstance(loaded_by_body, dict):
